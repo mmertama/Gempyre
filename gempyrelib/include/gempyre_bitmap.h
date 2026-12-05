@@ -245,23 +245,23 @@ namespace  Gempyre {
      Gempyre::Color::type hsv_to_rgb(double h, double s, double l, double alpha = 1.0);
 
     /// @brief get evenly generated color [pos, count], optional HSV parameters 
-    Gempyre::Color::type get_distinct_color_hsv(unsigned pos, unsigned count, double alpha = 1.0, double saturation = 1.0, double value = 0.6);
+    [[nodiscard]] Gempyre::Color::type get_distinct_color_hsv(unsigned pos, unsigned count, double alpha = 1.0, double saturation = 1.0, double value = 0.6);
 
     /// @brief return r, g, b, a 
-    inline
+    [[nodiscard]] inline
     auto components(Gempyre::Color::type c) {
         return std::array<Gempyre::Color::type, 4> {Gempyre::Color::r(c), Gempyre::Color::g(c), Gempyre::Color::b(c), Gempyre::Color::alpha(c)};
     }
     
     /// @brief from double components [0, 1] 
-    inline
+    [[nodiscard]] inline
     Gempyre::Color::type to_color(double r, double g, double b, double a = 1.0) {
         return Gempyre::Color::rgba_clamped(
             static_cast<unsigned>(255. * r), static_cast<unsigned>(255. * g), static_cast<unsigned>(255. * b), static_cast<unsigned>(255. * a));
     }
     
     /// @brief Compare colors and accept some error
-    inline
+    [[nodiscard]] inline
     bool is_look_same(Gempyre::Color::type a, Gempyre::Color::type b, double err = 0.01) {
         const auto aa = components(a);
         const auto bb = components(b);
@@ -310,7 +310,7 @@ namespace  Gempyre {
 
         /// @brief Convert a bitmap to PNG
         /// @return PNG bytes
-        std::vector<uint8_t> png_image() const;
+        [[nodiscard]] std::vector<uint8_t> png_image() const;
 
         /// Copy operator does only shallow copy, for deep copy @see clone() 
         Bitmap& operator=(const Bitmap& other) = default;
@@ -324,10 +324,10 @@ namespace  Gempyre {
         void create(int width, int height);
 
         /// Deep copy bitmap bytes.
-        Bitmap clone() const;
+        [[nodiscard]] Bitmap clone() const;
 
         /// Components to pixel type. 
-        static constexpr Color::type pix(Color::type r, Color::type g, Color::type b, Color::type a = 0xFF) {return Color::rgba(r, g, b, a);}
+        [[nodiscard]] static constexpr Color::type pix(Color::type r, Color::type g, Color::type b, Color::type a = 0xFF) {return Color::rgba(r, g, b, a);}
         
         /// Set a single pixel.
         void set_pixel(int x, int y, Color::type color);
@@ -366,13 +366,13 @@ namespace  Gempyre {
         void tile(int x, int y, const Bitmap& other, int other_x, int other_y, int width, int height);
 
         /// Create a new bitmap from part of bitmap
-        Bitmap clip(const Gempyre::Rect& rect) const;
+        [[nodiscard]] Bitmap clip(const Gempyre::Rect& rect) const;
 
         /// return true if there is not data  
-        bool empty() const;
+        [[nodiscard]] bool empty() const;
 
         /// underlaying data
-        const uint8_t* const_data() const;
+        [[nodiscard]] const uint8_t* const_data() const;
 
         /// @brief  Copy pixels into bitmap
         /// @param bytes (TODO will change to std::span when moving to C++20)
