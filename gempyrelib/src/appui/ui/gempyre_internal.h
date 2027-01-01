@@ -326,7 +326,7 @@ public:
     }
 
     std::string next_msg_id() {
-        return std::to_string(m_msgId++);
+        return std::to_string(m_msgId.fetch_add(1, std::memory_order_relaxed));
     }
 
     void flush_timers(bool do_run) {
@@ -584,7 +584,7 @@ private:
     mutable std::mutex m_requestMutex{};
     mutable std::mutex m_timerMutex{};
     bool m_hold{false};
-    unsigned m_msgId{1};
+    std::atomic<unsigned> m_msgId{1};
     int m_loop{0};
 };
 }
