@@ -421,4 +421,12 @@ TEST(ExtendedBitmap, DrawRectClipsNegativeOrigin) {
     }
 }
 
+TEST(ExtendedBitmap, ClipOutsideBitmapReturnsEmpty) {
+    Gempyre::Bitmap bitmap(4, 4, Gempyre::Color::Black);
+
+    const auto clipped = bitmap.clip({8, 1, 2, 2});
+
+    EXPECT_TRUE(clipped.empty());
+}
+
 } // namespace

@@ -180,7 +180,7 @@ public:
 
     void add_request(std::function<bool()>&& f) {
         std::lock_guard<std::mutex> lock(m_requestMutex);
-        m_requestqueue.emplace_back(f);
+        m_requestqueue.emplace_back(std::move(f));
         signal_pending();
     }
 
@@ -356,10 +356,12 @@ public:
     }
 
     bool has_requests() const {
+        std::lock_guard<std::mutex> lock(m_requestMutex);
         return !m_requestqueue.empty();
     }
 
     bool has_timers() const {
+        std::lock_guard<std::mutex> lock(m_timerMutex);
         return !m_timerqueue.empty();
     }
 
@@ -405,18 +407,16 @@ public:
 
     void handle_timer_requests() {
         while(has_timers() && *this != State::EXIT && !m_onOpen && !m_hold) {
-            GempyreUtils::log(GempyreUtils::LogLevel::Debug_Trace, "Do timer request", m_timerqueue.size());
-            std::list<std::function<void ()>> timer(1);
-            timer.splice(timer.begin(), m_timerqueue, m_timerqueue.begin());
-            const auto& timerfunction = timer.front();
+            GempyreUtils::log(GempyreUtils::LogLevel::Debug_Trace, "Do timer request", timer_count());
+            auto timerfunction = take_timer();
             if(!timerfunction) {
                 GempyreUtils::log(GempyreUtils::LogLevel::Debug, "timer queue miss",
-                                state_str(), !m_timerqueue.empty() && *this != State::EXIT);
+                                state_str(), has_timers() && *this != State::EXIT);
                 continue;
             }
             timerfunction();
-            GempyreUtils::log(GempyreUtils::LogLevel::Debug_Trace, "Dod timer request", m_timerqueue.size(),
-                            state_str(), !m_timerqueue.empty() && *this != State::EXIT);
+            GempyreUtils::log(GempyreUtils::LogLevel::Debug_Trace, "Dod timer request", timer_count(),
+                            state_str(), has_timers() && *this != State::EXIT);
         }
     }
 
@@ -443,8 +443,11 @@ public:
         if(m_onUiExit) { // what is point? Should this be here
             m_onUiExit();
         }
-        GEM_DEBUG("requests:", m_requestqueue.size(), "timers:", m_timerqueue.size());
-        m_requestqueue.clear(); // we have exit, rest of requests get ignored
+        GEM_DEBUG("requests:", request_count(), "timers:", timer_count());
+        {
+            std::lock_guard<std::mutex> lock(m_requestMutex);
+            m_requestqueue.clear(); // we have exit, rest of requests get ignored
+        }
         GEM_DEBUG("run, exit event loop");
         m_server->close(true);
         assert(!m_server->isJoinable());
@@ -452,8 +455,10 @@ public:
         m_timers.flush(false);
      
         // clear or erase calls destructor and that seems to be issue in raspberry
-        while(!m_timerqueue.empty())
-            m_timerqueue.pop_front();
+        {
+            std::lock_guard<std::mutex> lock(m_timerMutex);
+            m_timerqueue.clear();
+        }
 
         m_sema.undo();    
     
@@ -461,7 +466,7 @@ public:
             m_sema.signal();
         }
   //      assert(m_eventqueue.empty());
-        assert(m_requestqueue.empty());
+        assert(request_count() == 0);
         assert(!m_timers.isValid());
         assert(!m_server);
         if(!m_sema.empty()) {
@@ -474,19 +479,20 @@ public:
     }
 
     void add_timer(std::function<void ()>&& call) {
-         m_timerqueue.emplace_back(std::move(call));
+        std::lock_guard<std::mutex> lock(m_timerMutex);
+        m_timerqueue.emplace_back(std::move(call));
     }
 
     bool retry_start() {
         return m_server->retryStart();
     }
 
-    const std::function<bool ()> take_request() {
-        m_requestMutex.lock();
-        const std::function<bool ()> topRequest = m_requestqueue.front();
-        if(!m_requestqueue.empty())
-            m_requestqueue.pop_front();
-        m_requestMutex.unlock();
+    std::function<bool ()> take_request() {
+        std::lock_guard<std::mutex> lock(m_requestMutex);
+        if(m_requestqueue.empty())
+            return {};
+        auto topRequest = std::move(m_requestqueue.front());
+        m_requestqueue.pop_front();
         return topRequest;
     }
 
@@ -508,8 +514,14 @@ public:
 
     void clear() {
         m_eventqueue.clear();
-        m_requestqueue.clear();
-        m_timerqueue.clear();
+        {
+            std::lock_guard<std::mutex> lock(m_requestMutex);
+            m_requestqueue.clear();
+        }
+        {
+            std::lock_guard<std::mutex> lock(m_timerMutex);
+            m_timerqueue.clear();
+        }
     }
 
     bool loop() const {
@@ -532,6 +544,25 @@ public:
     }
 
 private:
+    std::size_t request_count() const {
+        std::lock_guard<std::mutex> lock(m_requestMutex);
+        return m_requestqueue.size();
+    }
+
+    std::size_t timer_count() const {
+        std::lock_guard<std::mutex> lock(m_timerMutex);
+        return m_timerqueue.size();
+    }
+
+    std::function<void ()> take_timer() {
+        std::lock_guard<std::mutex> lock(m_timerMutex);
+        if(m_timerqueue.empty())
+            return {};
+        auto timer = std::move(m_timerqueue.front());
+        m_timerqueue.pop_front();
+        return timer;
+    }
+
     Ui* m_app_ui;
     std::atomic<State> m_status = State::NOTSTARTED;
     EventQueue<HandlerEvent> m_eventqueue{};
@@ -550,7 +581,8 @@ private:
     std::function<void ()> m_startup{};
     std::unique_ptr<Server> m_server{};
     // protect request_queue
-    std::mutex m_requestMutex{};
+    mutable std::mutex m_requestMutex{};
+    mutable std::mutex m_timerMutex{};
     bool m_hold{false};
     unsigned m_msgId{1};
     int m_loop{0};

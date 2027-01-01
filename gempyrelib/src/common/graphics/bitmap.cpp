@@ -351,10 +351,16 @@ void Bitmap::copy_from(const Bitmap& other) {
 }
 
 Bitmap Bitmap::clip(const Gempyre::Rect& rect) const {
+    if(empty() || rect.width <= 0 || rect.height <= 0)
+        return {};
     const auto x = std::max(0, rect.x);
     const auto y = std::max(0, rect.y);
-    const auto w = std::min(rect.width - (x - rect.x), width() - x);
-    const auto h = std::min(rect.height - (y - rect.y), height() - y);
+    const auto right = std::min(width(), rect.x + rect.width);
+    const auto bottom = std::min(height(), rect.y + rect.height);
+    if(right <= x || bottom <= y)
+        return {};
+    const auto w = right - x;
+    const auto h = bottom - y;
     Bitmap bmp(w, h);
     for (auto row = 0; row < h; ++row) {
         const auto source = m_canvas->data() + x + (row + y) * m_canvas->width();
