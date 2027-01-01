@@ -82,12 +82,21 @@ set(CMAKE_MODULE_PATH "${CMAKE_MODULE_PATH};${libwebsockets_SOURCE_DIR}/cmake")
 
 #target_compile_options(libwebsockets PRIVATE -Wno-unused-parameter)
 
+set_target_properties(websockets PROPERTIES
+  C_STANDARD 17
+  C_STANDARD_REQUIRED ON
+)
+
 if (MSVC)
   target_compile_options(websockets PRIVATE /wd5102 /wd4005)
 else()
   target_compile_options(websockets PRIVATE -Wno-unused-parameter)
   target_compile_options(websockets PRIVATE -Wno-shadow)
-
+  if (CMAKE_C_COMPILER_ID STREQUAL "GNU")
+    target_compile_options(websockets PRIVATE -Wno-error=discarded-qualifiers)
+  else()
+    target_compile_options(websockets PRIVATE -Wno-error=ignored-qualifiers)
+  endif()
 endif()
 
 if (MINGW)

@@ -54,9 +54,12 @@ namespace Gempyre {
     struct Event;
     class Element;
 
+    /// internal
     class GEMPYRE_EX HtmlStream : public std::ostringstream {
         public:
             ~HtmlStream();
+            /// @brief write buffer
+            /// @return self
             HtmlStream& flush();
 
     #ifdef AUTO_UINT8_STREAM // obviously works, but gives warnings

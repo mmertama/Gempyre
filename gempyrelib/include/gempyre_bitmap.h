@@ -224,7 +224,9 @@ namespace  Gempyre {
     {"WhiteSmoke", 0xF5F5F5}, {"Yellow", 0xFFFF00}, {"YellowGreen", 0x9ACD32}
     }};
 
-    [[nodiscard]] inline bool is_equal(type a, type b) {
+    [[nodiscard]]
+    ///@brief test color (not alpha) equality
+    inline bool is_equal(type a, type b) {
         return (a & 0xFFFFFF) == (b & 0xFFFFFF);  
     }
 
@@ -233,7 +235,7 @@ namespace  Gempyre {
     std::optional<type> from_html_name(std::string_view name);
 
     [[nodiscard]]
-    ///@brief get color from string, where string is a HTML color name, #RRGGBB, #RRGGBBAA, 0xRRGGBB or 0xRRGGBBAA
+    ///@brief get color from string, where string is a HTML color name, \#RRGGBB', \#RRGGBBAA, 0xRRGGBB or 0xRRGGBBAA
     std::optional<type> get_color(std::string_view color);
 
     /// @brief HSL to HSV conversin, assumes all parameters [0,1]

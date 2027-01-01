@@ -337,8 +337,9 @@ TEST_F(TestUi, resource) {
     ASSERT_TRUE(r);
     const std::string html = GempyreUtils::join(*r);
     const auto p1 = html.find("html");
-    const auto p2 = html.find("html");
-    ASSERT_EQ(p1, p2);
+    const auto p2 = html.find("body");
+    ASSERT_NE(p1, std::string::npos);
+    ASSERT_NE(p2, std::string::npos);
 }
 
 TEST_F(TestUi, addFile) {

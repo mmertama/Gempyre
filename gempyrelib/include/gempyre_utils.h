@@ -16,6 +16,7 @@
 #include <iomanip>
 #include <any>
 #include <string_view>
+#include <optional>
 
 /**
   * @file
@@ -418,7 +419,7 @@ inline std::string convert<std::string>(std::string_view source)
 /// @brief parse string to value
 /// @tparam T 
 /// @param source
-/// @param (optional) base - it also enforce the whole string to be given type
+/// @param forced_base (optional) base - it also enforce the whole string to be given type
 /// @return value
 template <typename T>
 std::optional<T> parse(std::string_view source, const std::optional<int>& forced_base = std::nullopt) {
@@ -942,6 +943,7 @@ enum class JsonMode {Compact, Pretty};
 //  or container type std::vector, std::unordered_map or std::map containing other values.
 /// Please note that map type values should be string and value type is container, it must be 
 /// must be wrapped in std::any - e.g. std::vector<std::any> vector_of_vectors {std::make_any<std::vector<int>>{1, 2, 3}};  
+/// @param mode json mode
 /// @return json string.
 UTILS_EX Result<std::string> to_json_string(const std::any& any, JsonMode mode = JsonMode::Compact);
 
@@ -969,7 +971,6 @@ std::unordered_map<std::string, std::any>
 /// @param path The / separated string. If item is vector, the value shall be index. 
 /// If index more than vector size, the vector is expanded with invalid values. Note: If there are invalid values, to_json_string will fail. 
 /// @param value 
-/// @param map_type 
 /// @return The modified data or if path is not found, the closest path
 UTILS_EX ResultTrue set_json_value(std::any& any, std::string_view path, JsonType&& value);
 

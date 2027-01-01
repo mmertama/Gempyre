@@ -8,6 +8,9 @@ include_directories(
      ../../gempyrelib/include
      ../../gempyrelib/src/appui/core
      ../../gempyrelib/src/appui/server
+     ../../gempyrelib/src/appui/ui
+     ../../gempyrelib/src/common/core
+     ../../gempyrelib/src/common/utils
     ${TEST_INCLUDE_DIR}
     ${CMAKE_CURRENT_BINARY_DIR}/res
 )
@@ -15,6 +18,7 @@ include_directories(
 
 add_executable(${PROJECT_NAME}
     unittests.cpp
+    unittest_ex.cpp
     $<TARGET_OBJECTS:gempyre>
     )
 

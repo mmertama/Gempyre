@@ -3,7 +3,7 @@ project (gempyreuisrv)
 
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
 
-source_group(PYSOURCE ui_srv.py ui_srvclient.py)
+source_group(PYSOURCE FILES ui_srv.py ui_srvclient.py)
 
 add_custom_target(
     gempyreuisrv ALL

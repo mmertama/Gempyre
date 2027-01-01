@@ -35,6 +35,7 @@ namespace  Gempyre {
 class FrameComposer;
 class CanvasData;
 class Bitmap;
+/// @brief  
 using CanvasDataPtr = std::shared_ptr<CanvasData>;
 
 /// @brief Graphics element

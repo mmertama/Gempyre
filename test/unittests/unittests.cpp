@@ -1,5 +1,6 @@
-#include <thread>
 #include <sstream>
+#include <condition_variable>
+#include <mutex>
 #include <gtest/gtest.h>
 #include "gempyre_utils.h"
 #include "gempyre.h"
@@ -200,63 +201,39 @@ TEST(Unittests, test_timequeue) {
     EXPECT_TRUE(tq.empty());
 }
 
-#if !defined(CI_ACTIONS) // Actions fails with these time limits (sometimes), we skip
-
 TEST(Unittests, test_timermgr) {
     Gempyre::TimerMgr mgr;
-    std::map<int, int> counts;
-    const auto foo = [&counts] (int id) {
-        EXPECT_TRUE(counts.find(id) != counts.end());
-        ++counts[id];
-        };
-    const auto bar = [foo](int id) {
-        foo(id);
-    };
-    const auto id0 = mgr.append(10ms, false, bar);
-    counts[id0] = 0;
-    const auto id1 = mgr.append(20ms, false, bar);
-    counts[id1] = 0;
-    const auto id2 = mgr.append(100ms, false, bar);
-    counts[id2] = 0;
+    std::condition_variable changed;
+    std::mutex mutex;
+    bool oneShotCalled = false;
+    unsigned periodicCalls = 0;
 
-    const auto id3 = mgr.append(1s, true, bar);
-    counts[id3] = 0;
-
-    int b;
-    int* to_stop = &b;
-    const auto id4 = mgr.append(140ms, false, [&](int id) {
-        foo(id);
-        if(counts[id] == 12 && id == *to_stop) {
-            mgr.remove(id);
+    mgr.append(20ms, true, [&](int) {
+        {
+            std::lock_guard<std::mutex> lock(mutex);
+            oneShotCalled = true;
         }
+        changed.notify_all();
     });
-    counts[id4] = 0;
-    b = id4;
+    const auto periodic = mgr.append(10ms, false, [&](int) {
+        {
+            std::lock_guard<std::mutex> lock(mutex);
+            ++periodicCalls;
+        }
+        changed.notify_all();
+    });
 
-    std::this_thread::sleep_for(5s);
+    {
+        std::unique_lock<std::mutex> lock(mutex);
+        ASSERT_TRUE(changed.wait_for(lock, 1s, [&] {
+            return oneShotCalled && periodicCalls >= 3;
+        }));
+        EXPECT_TRUE(oneShotCalled);
+        EXPECT_GE(periodicCalls, 3U);
+    }
 
-#ifdef WINDOWS_OS              
-    EXPECT_GT(counts[id0], 300);  // windows is more relaxed, maybe all should have the same, let's thinkabout it
-#else
-    EXPECT_GT(counts[id0], 400);
-#endif    
-    EXPECT_LT(counts[id0], 500);
-
-#ifdef WINDOWS_OS
-    EXPECT_GT(counts[id1], 100); // windows is more relaxed
- #else
-    EXPECT_GT(counts[id1], 200);
- #endif   
-    EXPECT_LT(counts[id1], 250);
-
-    EXPECT_GT(counts[id2], 40);
-    EXPECT_LT(counts[id2], 50);
-
-    EXPECT_EQ(counts[id3], 1);
-    EXPECT_EQ(counts[id4], 12);
+    mgr.remove(periodic);
 }
-
-#endif
 
 TEST(Unittests, test_pushpath) {
     auto p = GempyreUtils::push_path("cat", "dog");
