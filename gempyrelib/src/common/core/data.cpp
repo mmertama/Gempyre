@@ -79,7 +79,7 @@ unsigned Data::elements() const {
 }
 
 DataPtr Data::clone() const {
-    auto ptr = std::shared_ptr<Data>(new Data(elements(), m_data[0], owner(), header()));
+    auto ptr = std::make_shared<Data>(elements(), m_data[0], owner(), header());
     std::copy(begin(), end(), ptr->begin());
     return ptr;
 }

@@ -125,7 +125,7 @@ std::vector<uint8_t> Bitmap::png_image() const {
 void Bitmap::create(int width, int height) {
         assert(width > 0);
         assert(height > 0);
-        m_canvas = std::shared_ptr<CanvasData>(new CanvasData(width, height)); 
+        m_canvas = std::make_shared<CanvasData>(width, height);
     }
 
 /**

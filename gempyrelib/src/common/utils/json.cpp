@@ -12,6 +12,7 @@ template<class... Ts>
 overloaded(Ts...) -> overloaded<Ts...>;
 
 static GempyreUtils::Result<json> anyToJson(const std::any& value);
+static GempyreUtils::Result<std::any> jsonToAny(const json& value, GempyreUtils::MapType map_type);
 
 template<class T>
 static GempyreUtils::Result<json> containertoJson(const std::any& any) {
@@ -99,8 +100,10 @@ GempyreUtils::Result<std::string> GempyreUtils::to_json_string(const std::any& a
 template <typename T>
 GempyreUtils::Result<std::any> make_map(const json& j) {
     T map;
+    if constexpr (std::is_same_v<T, std::unordered_map<std::string, std::any>>)
+        map.reserve(j.size());
     for( auto it = j.begin(); it != j.end(); ++it) {
-        const auto o = GempyreUtils::json_to_any(it.value().dump());
+        const auto o = jsonToAny(it.value(), GempyreUtils::MapType::UnorderedMap);
         if(!o.has_value())
             return GempyreUtils::make_error<std::any>("Bad object");
         map.emplace(it.key(), o.value());
@@ -108,8 +111,7 @@ GempyreUtils::Result<std::any> make_map(const json& j) {
     return std::make_any<T> (map);
 }
 
-GempyreUtils::Result<std::any> GempyreUtils::json_to_any(std::string_view str, MapType map_type) {
-    const auto j = json::parse(str);
+static GempyreUtils::Result<std::any> jsonToAny(const json& j, GempyreUtils::MapType map_type) {
     //if(j.empty())
     //    return GempyreUtils::make_error<std::any>("Empty");
     if(j.is_null())
@@ -124,16 +126,17 @@ GempyreUtils::Result<std::any> GempyreUtils::json_to_any(std::string_view str, M
         return std::make_any<std::string>(j.get<std::string>());
     if(j.is_object()) {
         switch (map_type) {
-        case  MapType::UnorderedMap:
+        case  GempyreUtils::MapType::UnorderedMap:
             return make_map<std::unordered_map<std::string, std::any>>(j);
-        case MapType::Map:
+        case GempyreUtils::MapType::Map:
             return make_map<std::map<std::string, std::any>>(j);
         }
     }  
     if(j.is_array()) {
         std::vector<std::any> vec;
+        vec.reserve(j.size());
         for( auto it = j.begin(); it != j.end(); ++it) {
-            const auto o = json_to_any(it.value().dump());
+            const auto o = jsonToAny(it.value(), GempyreUtils::MapType::UnorderedMap);
             if(!o.has_value())
                 return GempyreUtils::make_error<std::any>("Bad array");
             vec.push_back(o.value());
@@ -141,6 +144,10 @@ GempyreUtils::Result<std::any> GempyreUtils::json_to_any(std::string_view str, M
         return std::make_any<decltype (vec)> (vec);
     }
     return GempyreUtils::make_error<std::any>("Bad value");
+}
+
+GempyreUtils::Result<std::any> GempyreUtils::json_to_any(std::string_view str, MapType map_type) {
+    return jsonToAny(json::parse(str), map_type);
 }
 
 template <typename T, typename M, std::enable_if_t<!std::is_same_v<M, std::vector<std::any>>, int> = 0>
