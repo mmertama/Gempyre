@@ -35,6 +35,7 @@ Data::Data(size_t sz, dataT type, std::string_view owner, const std::vector<data
 
 std::string Data::owner() const {
     std::string out;
+    out.reserve(m_data[2]);
     const auto pos = reinterpret_cast<const uint16_t*>(endPtr() + m_data[3]);
     for(auto i = 0U; i < m_data[2]; i++) {
         const wchar_t c = pos[i];
@@ -51,6 +52,7 @@ bool Data::has_owner() const {
 
 std::vector<Gempyre::dataT> Data::header() const {
     std::vector<dataT> out;
+    out.reserve(m_data[3]);
     std::copy(endPtr(), endPtr() + m_data[3], std::back_inserter(out));
     return out;
 }

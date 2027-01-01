@@ -69,7 +69,7 @@ void CanvasElement::paint(const CanvasDataPtr& canvas, int x_pos, int y_pos, boo
         return;
     }
     if(!m_tile) {
-        m_tile = std::shared_ptr<CanvasData>(new CanvasData(TileWidth, TileHeight, m_id));
+        m_tile = std::make_shared<CanvasData>(TileWidth, TileHeight, m_id);
     }
 
     if(canvas->height() <= 0 || canvas->width() <= 0 ) {
@@ -212,6 +212,7 @@ void CanvasElement::draw(const CanvasElement::CommandList &canvasCommands)  {
     if(canvasCommands.empty())
         return;
     std::vector<std::string> commandString;
+    commandString.reserve(canvasCommands.size());
     /*std::transform(canvasCommands.begin(), canvasCommands.end(), std::back_inserter(commandString), [](auto&& arg) -> std::string {
          if(const auto doubleval = std::get_if<double>(&arg))
             return std::to_string(*doubleval);
@@ -227,8 +228,7 @@ void CanvasElement::draw(const CanvasElement::CommandList &canvasCommands)  {
             return std::string(std::get<std::string>(arg));
        };
     for(auto&& cmd : canvasCommands)  {
-        auto s = str(cmd);
-        commandString.emplace_back(s);
+        commandString.emplace_back(str(cmd));
     }
 
     ref().send_unique(*this, "canvas_draw", "commands", commandString);
