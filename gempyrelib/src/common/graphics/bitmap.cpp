@@ -146,8 +146,12 @@ void Bitmap::draw_rect(const Gempyre::Rect& rect, Color::type color) {
         return;
     const auto x = std::max(0, rect.x);
     const auto y = std::max(0, rect.y);
-    const auto width = (x + rect.width >= m_canvas->width()) ?  m_canvas->width ()- rect.x : rect.width;
-    const auto height = (y + rect.height >= m_canvas->height()) ? m_canvas->height() - rect.y : rect.height;
+    const auto right = std::min(rect.x + rect.width, m_canvas->width());
+    const auto bottom = std::min(rect.y + rect.height, m_canvas->height());
+    const auto width = right - x;
+    const auto height = bottom - y;
+    if(width <= 0 || height <= 0)
+        return;
     auto pos = m_canvas->data() + (x + y * m_canvas->width());
     for(int j = 0; j < height; j++) {
         std::fill(pos, pos + width, color);

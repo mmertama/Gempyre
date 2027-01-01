@@ -397,4 +397,17 @@ TEST(ExtendedBitmap, ClipPreservesRowsAndPixels) {
     }
 }
 
+TEST(ExtendedBitmap, DrawRectClipsNegativeOrigin) {
+    Gempyre::Bitmap bitmap(4, 4, Gempyre::Color::Black);
+
+    bitmap.draw_rect({-2, -1, 4, 3}, Gempyre::Color::Red);
+
+    for(int y = 0; y < bitmap.height(); ++y) {
+        for(int x = 0; x < bitmap.width(); ++x) {
+            const auto expected = (x < 2 && y < 2) ? Gempyre::Color::Red : Gempyre::Color::Black;
+            EXPECT_EQ(bitmap.pixel(x, y), expected) << "x=" << x << " y=" << y;
+        }
+    }
+}
+
 } // namespace
