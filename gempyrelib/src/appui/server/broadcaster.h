@@ -96,7 +96,7 @@ public:
         return m_sockets.empty();
     }
 
-    bool size() const {
+    size_t size() const {
         const std::lock_guard<std::mutex> lock(m_socketMutex);
         return m_sockets.size();
     }
@@ -122,8 +122,8 @@ public:
     void flush() override {
         bool has_data = false;
         if(!has_data) {
-        std::unique_lock<std::mutex> lock(m_sendTxtMutex);
-            has_data |=  !m_textQueue.empty();   
+            std::unique_lock<std::mutex> lock(m_sendBinMutex);
+            has_data |= !m_dataQueue.empty();
         }
         if(!has_data) {
         std::unique_lock<std::mutex> lock(m_sendTxtMutex);
@@ -159,7 +159,7 @@ private:
         for(auto it = m_dataQueue.begin(); it != m_dataQueue.end();) {
             auto& [s, ptr, droppable] = *it;
             if(droppable) {
-                m_dataQueue.erase(it);
+                it = m_dataQueue.erase(it);
             } else {
                 ++it;
             }   
@@ -173,7 +173,7 @@ private:
     }
 
     void removeDuplicates() {
-        std::unique_lock<std::mutex> lock(m_sendBinMutex);   
+        std::unique_lock<std::mutex> lock(m_sendTxtMutex);
         removeDuplicates_unsafe();
     }
 
@@ -181,8 +181,10 @@ private:
         std::unique_lock<std::mutex> lock(m_sendTxtMutex);
         for(auto it = m_textQueue.begin(); it != m_textQueue.end();) {
             auto& [s, txt] = *it;
-            if(target_socket && target_socket != s)
+            if(target_socket && target_socket != s) {
+                ++it;
                 continue;
+            }
             if(WSServer::has_backpressure(s, txt.size())) {
                 // remove all extra and wait for drain
                 if(!forceReduceData())
@@ -191,7 +193,7 @@ private:
             }
             const auto status = WSServer::send_text(s, txt);
             if(status == WSSocket::SendStatus::SUCCESS) {
-                m_textQueue.erase(it);
+                it = m_textQueue.erase(it);
             } else {
                 if(status == WSSocket::SendStatus::BACKPRESSURE) {
                     // This should not happen, but who knows uws
@@ -209,19 +211,21 @@ private:
         std::unique_lock<std::mutex> lock(m_sendBinMutex);
         for(auto it = m_dataQueue.begin(); it != m_dataQueue.end();) {
             auto& [s, ptr, droppable] = *it;
-            if(target_socket && target_socket != s)
+            if(target_socket && target_socket != s) {
+                ++it;
                 continue;
+            }
             const auto& [data, len] = ptr->payload();
             if(WSServer::has_backpressure(s, len)) {
                 if(droppable)
-                    m_dataQueue.erase(it);
+                    it = m_dataQueue.erase(it);
                 return;
             }
 
             const auto status = WSServer::send_bin(s, std::string_view{data, len});
                     
             if(status == WSSocket::SendStatus::SUCCESS || !droppable) {
-                m_dataQueue.erase(it);
+                it = m_dataQueue.erase(it);
             } else {
                 if(status != WSSocket::SendStatus::BACKPRESSURE) {
                     m_resendRequest(s, status); // on drops we keep non-droppables and request resend

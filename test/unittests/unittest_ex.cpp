@@ -58,6 +58,14 @@ TEST(ExtendedTimeQueue, RestoredPeriodicTimerReturnsToTheQueue) {
     EXPECT_EQ(remaining->id(), later);
 }
 
+TEST(ExtendedTimerMgr, RemoveReportsWhetherTimerWasRemoved) {
+    Gempyre::TimerMgr mgr;
+    const auto id = mgr.append(1s, true, [](int) {});
+
+    EXPECT_TRUE(mgr.remove(id));
+    EXPECT_FALSE(mgr.remove(id));
+}
+
 TEST(ExtendedEventQueue, PreservesInsertionOrder) {
     Gempyre::EventQueue<std::string> queue;
     queue.push(std::string{"first"});
