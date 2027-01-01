@@ -47,6 +47,7 @@ struct FakeServer {
     static inline std::vector<FakeSocket*> textSockets;
     static inline std::vector<FakeSocket*> binarySockets;
     static inline bool backpressure = false;
+    static inline FakeSocket::SendStatus binaryStatus = FakeSocket::SendStatus::SUCCESS;
 
     static bool has_backpressure(FakeSocket*, size_t) {
         return backpressure;
@@ -59,13 +60,14 @@ struct FakeServer {
 
     static FakeSocket::SendStatus send_bin(FakeSocket* socket, std::string_view) {
         binarySockets.push_back(socket);
-        return FakeSocket::SendStatus::SUCCESS;
+        return binaryStatus;
     }
 
     static void reset() {
         textSockets.clear();
         binarySockets.clear();
         backpressure = false;
+        binaryStatus = FakeSocket::SendStatus::SUCCESS;
     }
 };
 
@@ -182,6 +184,20 @@ TEST(ExtendedBroadcaster, DrainingOneSocketAdvancesPastOtherSockets) {
     EXPECT_EQ(FakeServer::textSockets.size(), 3U);
 }
 
+TEST(ExtendedBroadcaster, ReportsWhenNoSocketMatches) {
+    FakeServer::reset();
+    FakeLoop loop;
+    FakeSocket socket;
+    FakeBroadcaster broadcaster([](FakeSocket*, FakeSocket::SendStatus) {});
+    broadcaster.set_loop(&loop);
+    broadcaster.append(&socket);
+    broadcaster.setType(&socket, Gempyre::TargetSocket::Extension);
+
+    EXPECT_FALSE(broadcaster.send_text(Gempyre::TargetSocket::Ui, "hello"));
+    loop.run();
+    EXPECT_TRUE(FakeServer::textSockets.empty());
+}
+
 TEST(ExtendedBroadcaster, DropsMultipleBackpressuredBinaryFrames) {
     FakeServer::reset();
     FakeLoop loop;
@@ -202,6 +218,31 @@ TEST(ExtendedBroadcaster, DropsMultipleBackpressuredBinaryFrames) {
     broadcaster.drain(&socket);
     broadcaster.drain(&socket);
     EXPECT_TRUE(FakeServer::binarySockets.empty());
+}
+
+TEST(ExtendedBroadcaster, RequestsResendForFailedNonDroppableFrame) {
+    FakeServer::reset();
+    FakeLoop loop;
+    FakeSocket socket;
+    unsigned resendCount = 0;
+    FakeBroadcaster broadcaster([&](FakeSocket* failedSocket, FakeSocket::SendStatus status) {
+        EXPECT_EQ(failedSocket, &socket);
+        EXPECT_EQ(status, FakeSocket::SendStatus::FAILURE);
+        ++resendCount;
+    });
+    broadcaster.set_loop(&loop);
+    broadcaster.append(&socket);
+    broadcaster.setType(&socket, Gempyre::TargetSocket::Ui);
+    const std::vector<Gempyre::dataT> header{1, 2, 3, 4, 5};
+    auto data = std::make_shared<Gempyre::Data>(2, 7, "test", header);
+
+    ASSERT_TRUE(broadcaster.send_bin(std::move(data), false));
+    loop.clear();
+    FakeServer::binaryStatus = FakeSocket::SendStatus::FAILURE;
+    broadcaster.drain(&socket);
+
+    EXPECT_EQ(resendCount, 1U);
+    EXPECT_EQ(FakeServer::binarySockets, std::vector<FakeSocket*>{&socket});
 }
 
 TEST(ExtendedBroadcaster, FlushSchedulesPendingBinaryData) {
