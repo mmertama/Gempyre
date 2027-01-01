@@ -20,7 +20,6 @@ struct ExtraSocketData {};
 template<typename WSSocket, typename Loop, typename WSServer>
 class Broadcaster : public BroadcasterBase {
     static constexpr auto DELAY = 100ms;
-    static constexpr auto BACKPRESSURE_DELAY = 100ms;
     static constexpr unsigned SEND_SUCCESS = 0xFFFFFFFF;
     enum class SType {Bin, Txt};
 
@@ -171,8 +170,15 @@ private:
     }
 
     void removeDuplicates_unsafe() {
-        m_textQueue.erase(std::unique(m_textQueue.begin(), m_textQueue.end()), m_textQueue.end());
-
+        for(auto it = m_textQueue.begin(); it != m_textQueue.end(); ++it) {
+            auto next = std::next(it);
+            while(next != m_textQueue.end()) {
+                if(*it == *next)
+                    next = m_textQueue.erase(next);
+                else
+                    ++next;
+            }
+        }
     }
 
     void removeDuplicates() {
@@ -248,10 +254,7 @@ private:
     }
 
     // uws requires send happen in its thread, therefore we queue them and then send them using m_loop->defer
-    void socket_send(WSSocket* ws, size_t sz) {
-         if(ws && sz > 0 && WSServer::has_backpressure(ws, sz)) {
-            std::this_thread::sleep_for(BACKPRESSURE_DELAY);
-         }
+    void socket_send(WSSocket*, size_t) {
          assert(m_loop);
          m_loop->defer([this] () { // this happens in server thread 
             send_all(nullptr);

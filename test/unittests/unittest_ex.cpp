@@ -209,6 +209,30 @@ TEST(ExtendedBroadcaster, SendsBinaryDataToMultipleUiSockets) {
               FakeServer::binarySockets.end());
 }
 
+TEST(ExtendedBroadcaster, RemovesInterleavedDuplicateTextFrames) {
+    FakeServer::reset();
+    FakeLoop loop;
+    FakeSocket first;
+    FakeSocket second;
+    FakeBroadcaster broadcaster([](FakeSocket*, FakeSocket::SendStatus) {});
+    broadcaster.set_loop(&loop);
+    broadcaster.append(&first);
+    broadcaster.append(&second);
+    broadcaster.setType(&first, Gempyre::TargetSocket::Ui);
+    broadcaster.setType(&second, Gempyre::TargetSocket::Ui);
+    FakeServer::backpressure = true;
+
+    ASSERT_TRUE(broadcaster.send_text(Gempyre::TargetSocket::All, "hello"));
+    ASSERT_TRUE(broadcaster.send_text(Gempyre::TargetSocket::All, "hello"));
+    loop.run();
+
+    FakeServer::backpressure = false;
+    broadcaster.drain(&first);
+    broadcaster.drain(&second);
+
+    EXPECT_EQ(FakeServer::textSockets.size(), 2U);
+}
+
 TEST(ExtendedBroadcaster, ReportsWhenNoSocketMatches) {
     FakeServer::reset();
     FakeLoop loop;
