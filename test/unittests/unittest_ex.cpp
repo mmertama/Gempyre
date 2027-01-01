@@ -1,5 +1,6 @@
 #include <chrono>
 #include <cstdint>
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -184,6 +185,30 @@ TEST(ExtendedBroadcaster, DrainingOneSocketAdvancesPastOtherSockets) {
     EXPECT_EQ(FakeServer::textSockets.size(), 3U);
 }
 
+TEST(ExtendedBroadcaster, SendsBinaryDataToMultipleUiSockets) {
+    FakeServer::reset();
+    FakeLoop loop;
+    FakeSocket first;
+    FakeSocket second;
+    FakeBroadcaster broadcaster([](FakeSocket*, FakeSocket::SendStatus) {});
+    broadcaster.set_loop(&loop);
+    broadcaster.append(&first);
+    broadcaster.append(&second);
+    broadcaster.setType(&first, Gempyre::TargetSocket::Ui);
+    broadcaster.setType(&second, Gempyre::TargetSocket::Ui);
+    const std::vector<Gempyre::dataT> header{1, 2, 3, 4, 5};
+    auto data = std::make_shared<Gempyre::Data>(2, 7, "test", header);
+
+    ASSERT_TRUE(broadcaster.send_bin(std::move(data), false));
+    loop.run();
+
+    EXPECT_EQ(FakeServer::binarySockets.size(), 2U);
+    EXPECT_NE(std::find(FakeServer::binarySockets.begin(), FakeServer::binarySockets.end(), &first),
+              FakeServer::binarySockets.end());
+    EXPECT_NE(std::find(FakeServer::binarySockets.begin(), FakeServer::binarySockets.end(), &second),
+              FakeServer::binarySockets.end());
+}
+
 TEST(ExtendedBroadcaster, ReportsWhenNoSocketMatches) {
     FakeServer::reset();
     FakeLoop loop;
@@ -193,9 +218,23 @@ TEST(ExtendedBroadcaster, ReportsWhenNoSocketMatches) {
     broadcaster.append(&socket);
     broadcaster.setType(&socket, Gempyre::TargetSocket::Extension);
 
-    EXPECT_FALSE(broadcaster.send_text(Gempyre::TargetSocket::Ui, "hello"));
+    EXPECT_TRUE(broadcaster.send_text(Gempyre::TargetSocket::Ui, "hello"));
     loop.run();
     EXPECT_TRUE(FakeServer::textSockets.empty());
+}
+
+TEST(ExtendedBroadcaster, RegistersSocketWhenTypeArrivesBeforeAppend) {
+    FakeServer::reset();
+    FakeLoop loop;
+    FakeSocket socket;
+    FakeBroadcaster broadcaster([](FakeSocket*, FakeSocket::SendStatus) {});
+    broadcaster.set_loop(&loop);
+    broadcaster.setType(&socket, Gempyre::TargetSocket::Ui);
+
+    ASSERT_TRUE(broadcaster.send_text(Gempyre::TargetSocket::Ui, "hello"));
+    loop.run();
+
+    EXPECT_EQ(FakeServer::textSockets, std::vector<FakeSocket*>{&socket});
 }
 
 TEST(ExtendedBroadcaster, DropsMultipleBackpressuredBinaryFrames) {

@@ -34,13 +34,11 @@ public:
         GempyreUtils::log(GempyreUtils::LogLevel::Debug, "send txt", text.size());
         const std::lock_guard<std::mutex> lock(m_socketMutex);
         const auto sz = text.size();
-        bool sent = false;
         if(send_to == TargetSocket::All) {
             for(auto& [s, type] : m_sockets) {
                 auto copy_of_text = text;
                 add_queue(s, std::move(copy_of_text));
                 socket_send(s, sz);
-                sent = true;
             }
         } else {
             for(auto& [s, type] : m_sockets) {
@@ -49,27 +47,24 @@ public:
                 auto copy_of_text = text;
                 add_queue(s, std::move(copy_of_text));
                 socket_send(s, sz);
-                sent = true;
             }
         }
-        GempyreUtils::log(GempyreUtils::LogLevel::Debug, "sent txt", sent);
-        return sent;
+        GempyreUtils::log(GempyreUtils::LogLevel::Debug, "sent txt", !m_sockets.empty());
+        return !m_sockets.empty();
     }
 
     bool send_bin(DataPtr&& ptr, bool droppable) override {
         GempyreUtils::log(GempyreUtils::LogLevel::Debug, "send bin", ptr->size());
         const std::lock_guard<std::mutex> lock(m_socketMutex);
-        bool sent = false;
         for(auto& [s, type] : m_sockets) {
             if(type == TargetSocket::Ui) { // extension is not expected to handle binary messages
                 const auto sz = ptr->size();
-                add_queue(s, std::move(ptr), droppable);
+                add_queue(s, DataPtr{ptr}, droppable);
                 socket_send(s, sz);
-                sent = true;
             }
         }
-        GempyreUtils::log(GempyreUtils::LogLevel::Debug, "sent bin", sent);
-        return sent;
+        GempyreUtils::log(GempyreUtils::LogLevel::Debug, "sent bin", !m_sockets.empty());
+        return !m_sockets.empty();
     }
 
     void append(WSSocket* socket) {
@@ -109,9 +104,8 @@ public:
     void setType(WSSocket* ws, TargetSocket type) {
         assert(ws);
         const std::lock_guard<std::mutex> lock(m_socketMutex);
-        const auto it = m_sockets.find(ws);
-        assert(it != m_sockets.end());
-        if(it != m_sockets.end()) {
+        const auto [it, inserted] = m_sockets.emplace(ws, type);
+        if(!inserted) {
             assert(it->second == TargetSocket::Undefined);
             it->second = type;
         }
