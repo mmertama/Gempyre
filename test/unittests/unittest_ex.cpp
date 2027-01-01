@@ -9,11 +9,67 @@
 #include "eventqueue.h"
 #include "gempyre_bitmap.h"
 #include "gempyre_utils.h"
+#include "broadcaster.h"
 #include "timequeue.h"
 
 using namespace std::chrono_literals;
 
 namespace {
+
+struct FakeSocket {
+    enum class SendStatus {
+        SUCCESS,
+        BACKPRESSURE,
+        FAILURE
+    };
+};
+
+struct FakeLoop {
+    void defer(std::function<void()>&& callback) {
+        callbacks.emplace_back(std::move(callback));
+    }
+
+    void clear() {
+        callbacks.clear();
+    }
+
+    void run() {
+        for(size_t index = 0; index < callbacks.size(); ++index) {
+            callbacks[index]();
+        }
+        callbacks.clear();
+    }
+
+    std::vector<std::function<void()>> callbacks;
+};
+
+struct FakeServer {
+    static inline std::vector<FakeSocket*> textSockets;
+    static inline std::vector<FakeSocket*> binarySockets;
+    static inline bool backpressure = false;
+
+    static bool has_backpressure(FakeSocket*, size_t) {
+        return backpressure;
+    }
+
+    static FakeSocket::SendStatus send_text(FakeSocket* socket, std::string_view) {
+        textSockets.push_back(socket);
+        return FakeSocket::SendStatus::SUCCESS;
+    }
+
+    static FakeSocket::SendStatus send_bin(FakeSocket* socket, std::string_view) {
+        binarySockets.push_back(socket);
+        return FakeSocket::SendStatus::SUCCESS;
+    }
+
+    static void reset() {
+        textSockets.clear();
+        binarySockets.clear();
+        backpressure = false;
+    }
+};
+
+using FakeBroadcaster = Gempyre::Broadcaster<FakeSocket, FakeLoop, FakeServer>;
 
 TEST(ExtendedTimeQueue, PendingTimersDoNotHideTheNextRunnableTimer) {
     Gempyre::TimeQueue queue;
@@ -64,6 +120,105 @@ TEST(ExtendedTimerMgr, RemoveReportsWhetherTimerWasRemoved) {
 
     EXPECT_TRUE(mgr.remove(id));
     EXPECT_FALSE(mgr.remove(id));
+}
+
+TEST(ExtendedBroadcaster, DrainsTextQueueOnce) {
+    FakeServer::reset();
+    FakeLoop loop;
+    FakeSocket socket;
+    FakeBroadcaster broadcaster([](FakeSocket*, FakeSocket::SendStatus) {});
+    broadcaster.set_loop(&loop);
+    broadcaster.append(&socket);
+    broadcaster.setType(&socket, Gempyre::TargetSocket::Ui);
+
+    ASSERT_TRUE(broadcaster.send_text(Gempyre::TargetSocket::Ui, "hello"));
+    loop.run();
+    EXPECT_EQ(FakeServer::textSockets, std::vector<FakeSocket*>{&socket});
+
+    broadcaster.drain(&socket);
+    EXPECT_EQ(FakeServer::textSockets, std::vector<FakeSocket*>{&socket});
+}
+
+TEST(ExtendedBroadcaster, DrainsBinaryQueueOnce) {
+    FakeServer::reset();
+    FakeLoop loop;
+    FakeSocket socket;
+    FakeBroadcaster broadcaster([](FakeSocket*, FakeSocket::SendStatus) {});
+    broadcaster.set_loop(&loop);
+    broadcaster.append(&socket);
+    broadcaster.setType(&socket, Gempyre::TargetSocket::Ui);
+    const std::vector<Gempyre::dataT> header{1, 2, 3, 4, 5};
+    auto data = std::make_shared<Gempyre::Data>(2, 7, "test", header);
+
+    ASSERT_TRUE(broadcaster.send_bin(std::move(data), false));
+    loop.run();
+    EXPECT_EQ(FakeServer::binarySockets, std::vector<FakeSocket*>{&socket});
+
+    broadcaster.drain(&socket);
+    EXPECT_EQ(FakeServer::binarySockets, std::vector<FakeSocket*>{&socket});
+}
+
+TEST(ExtendedBroadcaster, DrainingOneSocketAdvancesPastOtherSockets) {
+    FakeServer::reset();
+    FakeLoop loop;
+    FakeSocket first;
+    FakeSocket second;
+    FakeSocket third;
+    FakeBroadcaster broadcaster([](FakeSocket*, FakeSocket::SendStatus) {});
+    broadcaster.set_loop(&loop);
+    broadcaster.append(&first);
+    broadcaster.append(&second);
+    broadcaster.append(&third);
+    broadcaster.setType(&first, Gempyre::TargetSocket::Ui);
+    broadcaster.setType(&second, Gempyre::TargetSocket::Ui);
+    broadcaster.setType(&third, Gempyre::TargetSocket::Ui);
+
+    ASSERT_TRUE(broadcaster.send_text(Gempyre::TargetSocket::All, "hello"));
+    loop.clear();
+    broadcaster.drain(&first);
+    broadcaster.drain(&second);
+    broadcaster.drain(&third);
+
+    EXPECT_EQ(FakeServer::textSockets.size(), 3U);
+}
+
+TEST(ExtendedBroadcaster, DropsMultipleBackpressuredBinaryFrames) {
+    FakeServer::reset();
+    FakeLoop loop;
+    FakeSocket socket;
+    FakeBroadcaster broadcaster([](FakeSocket*, FakeSocket::SendStatus) {});
+    broadcaster.set_loop(&loop);
+    broadcaster.append(&socket);
+    broadcaster.setType(&socket, Gempyre::TargetSocket::Ui);
+    const std::vector<Gempyre::dataT> header{1, 2, 3, 4, 5};
+
+    auto first = std::make_shared<Gempyre::Data>(2, 7, "test", header);
+    auto second = std::make_shared<Gempyre::Data>(2, 7, "test", header);
+    ASSERT_TRUE(broadcaster.send_bin(std::move(first), true));
+    ASSERT_TRUE(broadcaster.send_bin(std::move(second), true));
+    loop.clear();
+
+    FakeServer::backpressure = true;
+    broadcaster.drain(&socket);
+    broadcaster.drain(&socket);
+    EXPECT_TRUE(FakeServer::binarySockets.empty());
+}
+
+TEST(ExtendedBroadcaster, FlushSchedulesPendingBinaryData) {
+    FakeServer::reset();
+    FakeLoop loop;
+    FakeSocket socket;
+    FakeBroadcaster broadcaster([](FakeSocket*, FakeSocket::SendStatus) {});
+    broadcaster.set_loop(&loop);
+    broadcaster.append(&socket);
+    broadcaster.setType(&socket, Gempyre::TargetSocket::Ui);
+    const std::vector<Gempyre::dataT> header{1, 2, 3, 4, 5};
+    auto data = std::make_shared<Gempyre::Data>(2, 7, "test", header);
+
+    ASSERT_TRUE(broadcaster.send_bin(std::move(data), false));
+    loop.clear();
+    broadcaster.flush();
+    EXPECT_EQ(loop.callbacks.size(), 1U);
 }
 
 TEST(ExtendedEventQueue, PreservesInsertionOrder) {

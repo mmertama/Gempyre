@@ -143,7 +143,7 @@ option(HAS_TEST "Test are built" ${USE_DEFAULT_SUBPROJECTS})
 
 option(HAS_EXAMPLES "Examples are built" ${USE_DEFAULT_SUBPROJECTS})
 
-option(USE_PYTHON_UI, "Use Python Webview as default UI instead of system browser" ${USE_DEFAULT_PYTHON})
+option(USE_PYTHON_UI "Use Python Webview as default UI instead of system browser" ${USE_DEFAULT_PYTHON})
  
 
 if(HAS_AFFILIATES)

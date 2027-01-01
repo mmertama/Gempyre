@@ -11,6 +11,7 @@ include_directories(
      ../../gempyrelib/src/appui/ui
      ../../gempyrelib/src/common/core
      ../../gempyrelib/src/common/utils
+    ${JSON_DIR}
     ${TEST_INCLUDE_DIR}
     ${CMAKE_CURRENT_BINARY_DIR}/res
 )
