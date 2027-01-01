@@ -82,7 +82,9 @@ public:
     }
 
     auto keys() const {
+        std::lock_guard<std::mutex> guard(m_mutex);
         std::vector<std::string> k;
+        k.reserve(m_events.size());
         std::transform(m_events.begin(), m_events.end(), std::back_inserter(k), [](const auto& v) {return v.first;});
         return k;
     }
