@@ -353,9 +353,9 @@ Bitmap Bitmap::clip(const Gempyre::Rect& rect) const {
     const auto h = std::min(rect.height - (y - rect.y), height() - y);
     Bitmap bmp(w, h);
     for (auto row = 0; row < h; ++row) {
-        for(auto col = 0; col < w; ++col) {
-            bmp.set_pixel(col, row, pixel(col + x, row + y)); // this could be a scanline copy, but really? show me the benefit
-        }
+        const auto source = m_canvas->data() + x + (row + y) * m_canvas->width();
+        const auto target = bmp.m_canvas->data() + row * w;
+        std::copy(source, source + w, target);
     }
     return bmp;
 }

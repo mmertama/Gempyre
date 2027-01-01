@@ -129,8 +129,8 @@ public:
     //peek the next item
     [[nodiscard]]
     std::optional<TimerData> copyTop() {
-        GempyreUtils::log(GempyreUtils::LogLevel::Debug_Trace, "timer queue peek", m_priorityQueue.size());
         std::unique_lock<std::mutex> guard(m_mutex);
+        GempyreUtils::log(GempyreUtils::LogLevel::Debug_Trace, "timer queue peek", m_priorityQueue.size());
         for(const auto& d : m_priorityQueue) {
             if(d->pending())
                 continue;
