@@ -1,11 +1,25 @@
 var searchData=
 [
-  ['paint_5fimage_0',['paint_image',['../classGempyre_1_1CanvasElement.html#a510f35983b55d7a5d5f139e273e56c1d',1,'Gempyre::CanvasElement::paint_image(std::string_view imageId, int x, int y, const Element::Rect &amp;clippingRect={0, 0, 0, 0}) const'],['../classGempyre_1_1CanvasElement.html#ad9cc701ce16bd13df4b011f09492ed6c',1,'Gempyre::CanvasElement::paint_image(std::string_view imageId, const Element::Rect &amp;targetRect, const Element::Rect &amp;clippingRect={0, 0, 0, 0}) const']]],
-  ['parent_1',['parent',['../classGempyre_1_1Element.html#aaf4445d58b0fab37074919a5f0b53d15',1,'Gempyre::Element']]],
-  ['ping_2',['ping',['../classGempyre_1_1Ui.html#a423f65bf0072280712db0bb8ccd305ec',1,'Gempyre::Ui']]],
-  ['pix_3',['pix',['../classGempyre_1_1Bitmap.html#ac998424c7ab48e2f4a0e6899a4535f7a',1,'Gempyre::Bitmap']]],
-  ['pixel_4',['pixel',['../classGempyre_1_1Bitmap.html#a405be1aa874559566c8f25269bb5e09e',1,'Gempyre::Bitmap']]],
-  ['png_5fimage_5',['png_image',['../classGempyre_1_1Bitmap.html#a2739b078300b9a79cf70cc86acef8b9e',1,'Gempyre::Bitmap']]],
-  ['projects_20using_20gempyre_6',['Some example projects using Gempyre',['../index.html#autotoc_md16',1,'']]],
-  ['properties_7',['properties',['../structGempyre_1_1Event.html#a34b656af7d9a5f63962dbdc04f6abf6d',1,'Gempyre::Event']]]
+  ['ok_0',['ok',['../structGempyreUtils_1_1Result.html#a902bf9f768136c15991233f4f0bc7be8',1,'GempyreUtils::Result']]],
+  ['on_5ferror_1',['on_error',['../classGempyre_1_1Ui.html#ac786901194137db73b7c984b241e9632',1,'Gempyre::Ui']]],
+  ['on_5fexit_2',['on_exit',['../classGempyre_1_1Ui.html#a705567e1b4774e195f39c6260d19e6ee',1,'Gempyre::Ui']]],
+  ['on_5fopen_3',['on_open',['../classGempyre_1_1Ui.html#a955db6f324ef87814588e2b9d1d4ea71',1,'Gempyre::Ui']]],
+  ['on_5freload_4',['on_reload',['../classGempyre_1_1Ui.html#afa33cc4c4458c318fb37cd9f6286fde1',1,'Gempyre::Ui']]],
+  ['open_5',['open',['../classGempyre_1_1Ui.html#a46f521d21ef482c6bf1523cc18bffce3',1,'Gempyre::Ui']]],
+  ['open_5fdir_5fdialog_6',['open_dir_dialog',['../classGempyre_1_1Dialog.html#a6a25237dfff554923eb39d032fa028b0',1,'Gempyre::Dialog']]],
+  ['open_5ffile_5fdialog_7',['open_file_dialog',['../classGempyre_1_1Dialog.html#ad24665745df7e0227c48704294d296fd',1,'Gempyre::Dialog']]],
+  ['open_5ffiles_5fdialog_8',['open_files_dialog',['../classGempyre_1_1Dialog.html#ae42e65664e7a7b6f712975dc573e8596',1,'Gempyre::Dialog']]],
+  ['openfunction_9',['OpenFunction',['../classGempyre_1_1Ui.html#a369caa0a39fdd6341c7698be39031170',1,'Gempyre::Ui']]],
+  ['operator_20bool_10',['operator bool',['../structGempyreUtils_1_1Result.html#a553b8e01ccceab3cd98215d4ff4d09fb',1,'GempyreUtils::Result']]],
+  ['operator_20std_3a_3aoptional_3c_20r_20_3e_11',['optional&lt; R &gt;',['../structGempyreUtils_1_1Result.html#a1209f5f2e778f70b412de4eb42a43ae6',1,'GempyreUtils::Result']]],
+  ['operator_21_3d_12',['operator!=',['../gempyre__utils_8h.html#a319d86eee53286e8313bd2ab93ea781f',1,'GempyreUtils']]],
+  ['operator_2a_13',['operator*',['../structGempyreUtils_1_1Result.html#ace247f1a2824d20627631d8cb30e2d97',1,'GempyreUtils::Result::operator*()'],['../structGempyreUtils_1_1Result.html#a05a6b4f04926e2b6cdcf42e23f74e51a',1,'GempyreUtils::Result::operator*() const']]],
+  ['operator_2d_3e_14',['operator-&gt;',['../structGempyreUtils_1_1Result.html#ad7cb8428a2e44a9f548964d87253089e',1,'GempyreUtils::Result::operator-&gt;()'],['../structGempyreUtils_1_1Result.html#a0f7f5cafa938a7012a3a30fb20c6e172',1,'GempyreUtils::Result::operator-&gt;() const']]],
+  ['operator_3d_15',['operator=',['../classGempyre_1_1Element.html#a58e85bbb3fb9656ce7e5f229d0ff0177',1,'Gempyre::Element::operator=(const Element &amp;other)'],['../classGempyre_1_1Element.html#a1ff824f8598c05fdcc49809de84253bf',1,'Gempyre::Element::operator=(Element &amp;&amp;other)'],['../classGempyre_1_1Bitmap.html#a96b185d2c0aefec099156aa0fb5c16bf',1,'Gempyre::Bitmap::operator=(const Bitmap &amp;other)=default'],['../classGempyre_1_1Bitmap.html#a5bdbc2a4ad65d40982accafdf95a99c5',1,'Gempyre::Bitmap::operator=(Bitmap &amp;&amp;other)=default'],['../classGempyre_1_1CanvasElement.html#a8018fefea3a7f4f3a91dd15a1026b655',1,'Gempyre::CanvasElement::operator=(const CanvasElement &amp;other)'],['../classGempyre_1_1CanvasElement.html#ad7fe4bcb9750becfa1c7ded900e4fd16',1,'Gempyre::CanvasElement::operator=(CanvasElement &amp;&amp;other)'],['../structGempyreUtils_1_1Result.html#aeb584ce8afdebf0756511afdba3c1fb0',1,'GempyreUtils::Result::operator=(R &amp;&amp;r)'],['../structGempyreUtils_1_1Result.html#abab53f92b6bf9f709ef1f09ba8854648',1,'GempyreUtils::Result::operator=(Err &amp;&amp;e)'],['../structGempyreUtils_1_1Result.html#a44f96cbca1bce05d5c9363abc9032adf',1,'GempyreUtils::Result::operator=(const R &amp;r)'],['../structGempyreUtils_1_1Result.html#a2bccbf677ecb55bb6b662a78acaafe44',1,'GempyreUtils::Result::operator=(const Err &amp;e)']]],
+  ['operator_3d_3d_16',['operator==',['../gempyre__utils_8h.html#a71687161c89f70bb22984dca64d0200e',1,'GempyreUtils']]],
+  ['opt_5farg_17',['OPT_ARG',['../gempyre__utils_8h.html#ab4659309bd1aba5efc36c8098e5af0d7afdb208c51de4e8bed10bae7077ded6dd',1,'GempyreUtils']]],
+  ['option_5for_18',['option_or',['../gempyre__utils_8h.html#aba296f48c6775693af21c6bcfdadee88',1,'GempyreUtils']]],
+  ['options_19',['Options',['../gempyre__utils_8h.html#ac9716d3e5b7b48ea67e525d2254f2d25',1,'GempyreUtils']]],
+  ['os_20',['OS',['../gempyre__utils_8h.html#ad67774a60d07dd3f1766187d008e3e08',1,'GempyreUtils::OS'],['../index.html#autotoc_md10',1,'Raspberry OS']]],
+  ['osx_21',['Mac OSX',['../index.html#autotoc_md6',1,'']]]
 ];

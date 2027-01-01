@@ -2,21 +2,10 @@ var classGempyre_1_1Ui =
 [
     [ "ErrorFunction", "classGempyre_1_1Ui.html#ac659ff4372851402a76fa77db328cd43", null ],
     [ "ExitFunction", "classGempyre_1_1Ui.html#af6b50bdd08104311a10f63c8dcfd710c", null ],
-    [ "FileMap", "classGempyre_1_1Ui.html#a025809608397ef780eac20e85456e939", null ],
+    [ "FileMap", "classGempyre_1_1Ui.html#ab34650c370870dd3c19a0ef95c9872ed", null ],
     [ "OpenFunction", "classGempyre_1_1Ui.html#a369caa0a39fdd6341c7698be39031170", null ],
     [ "ReloadFunction", "classGempyre_1_1Ui.html#a5b29938990ed72178e04e10c56bdd4e5", null ],
-    [ "UiFlags", "classGempyre_1_1Ui.html#a2eff03dc285b8e60eb3e31098441094f", [
-      [ "NoResize", "classGempyre_1_1Ui.html#a2eff03dc285b8e60eb3e31098441094fa770fb1286d4ddb8f422052f829bb07cd", null ],
-      [ "FullScreen", "classGempyre_1_1Ui.html#a2eff03dc285b8e60eb3e31098441094fabcb32fbb29750404a14cc6713cee0e47", null ],
-      [ "Hidden", "classGempyre_1_1Ui.html#a2eff03dc285b8e60eb3e31098441094fa421c446f480e154e3fd32e07d6be726a", null ],
-      [ "Frameless", "classGempyre_1_1Ui.html#a2eff03dc285b8e60eb3e31098441094fa33d873aaae9fc04f30f17c696b2579fa", null ],
-      [ "Minimized", "classGempyre_1_1Ui.html#a2eff03dc285b8e60eb3e31098441094fa27aca34eedc1d0bb29c98b5e5d27fcb1", null ],
-      [ "OnTop", "classGempyre_1_1Ui.html#a2eff03dc285b8e60eb3e31098441094fa4b06bf8bf83494e4d096879c01568eb9", null ],
-      [ "ConfirmClose", "classGempyre_1_1Ui.html#a2eff03dc285b8e60eb3e31098441094fa5bebc158c3343777a2a6e6da47c61674", null ],
-      [ "TextSelect", "classGempyre_1_1Ui.html#a2eff03dc285b8e60eb3e31098441094fa3ca22e31b6364b1c158bb7beb6540253", null ],
-      [ "EasyDrag", "classGempyre_1_1Ui.html#a2eff03dc285b8e60eb3e31098441094fa98c74f78ba2be2c15a18dd0202c7827d", null ],
-      [ "Transparent", "classGempyre_1_1Ui.html#a2eff03dc285b8e60eb3e31098441094fa97e76073b4bac10e00cf2fc06d434523", null ]
-    ] ],
+    [ "UiFlags", "classGempyre_1_1Ui.html#a2eff03dc285b8e60eb3e31098441094f", null ],
     [ "Ui", "classGempyre_1_1Ui.html#acdf52ef6627607d7a7d8ba54610ca488", null ],
     [ "Ui", "classGempyre_1_1Ui.html#ad582a33d6b9d87f896a427a3ad583bf5", null ],
     [ "Ui", "classGempyre_1_1Ui.html#a412e7decb2d01beed52ae7954e2b09dd", null ],

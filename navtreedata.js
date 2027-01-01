@@ -33,7 +33,10 @@ var NAVTREE =
         [ "Install", "index.html#autotoc_md4", [
           [ "Linux", "index.html#autotoc_md5", null ],
           [ "Mac OSX", "index.html#autotoc_md6", null ],
-          [ "Windows", "index.html#autotoc_md7", null ],
+          [ "Windows", "index.html#autotoc_md7", [
+            [ "MSVC", "index.html#autotoc_md8", null ],
+            [ "MinGW", "index.html#autotoc_md9", null ]
+          ] ],
           [ "Raspberry OS", "index.html#autotoc_md10", null ]
         ] ]
       ] ],
@@ -57,7 +60,7 @@ var NAVTREE =
       ] ]
     ] ],
     [ "Namespaces", "namespaces.html", [
-      [ "Namespace List", "namespaces.html", null ],
+      [ "Namespace List", "namespaces.html", "namespaces_dup" ],
       [ "Namespace Members", "namespacemembers.html", [
         [ "All", "namespacemembers.html", null ],
         [ "Functions", "namespacemembers_func.html", null ],
@@ -90,8 +93,10 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "annotated.html",
-"gempyre__types_8h_source.html"
+"classGempyre_1_1FrameComposer.html#acfdcd754468fd508f0fc8bc5835315c9",
+"structGempyreUtils_1_1Result.html#aeb584ce8afdebf0756511afdba3c1fb0"
 ];
 
-var SYNCONMSG = 'click to disable panel synchronisation';
-var SYNCOFFMSG = 'click to enable panel synchronisation';
+var SYNCONMSG = 'click to disable panel synchronization';
+var SYNCOFFMSG = 'click to enable panel synchronization';
+var LISTOFALLMEMBERS = 'List of all members';

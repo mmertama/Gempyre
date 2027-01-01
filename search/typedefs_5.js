@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['openfunction_0',['OpenFunction',['../classGempyre_1_1Ui.html#a369caa0a39fdd6341c7698be39031170',1,'Gempyre::Ui']]]
+  ['jsontype_0',['JsonType',['../gempyre__utils_8h.html#a0ebba6d8234f162df9dc34df6ff94175',1,'GempyreUtils']]]
 ];

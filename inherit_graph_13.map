@@ -1,0 +1,7 @@
+<map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
+<area shape="rect" id="Node000000" title=" " alt="" coords="5,61,101,89"/>
+<area shape="rect" id="Node000001" href="$structGempyreUtils_1_1Result.html" title=" " alt="" coords="149,5,309,67"/>
+<area shape="poly" id="edge7_Node000000_Node000001" title=" " alt="" coords="115,59,151,53,146,55,117,64"/>
+<area shape="rect" id="Node000002" href="$structGempyreUtils_1_1Result.html" title="similar as std::optional, but with error info (not 100% same, add delta if needed)." alt="" coords="149,91,309,136"/>
+<area shape="poly" id="edge8_Node000000_Node000002" title=" " alt="" coords="116,86,151,95,146,96,116,91"/>
+</map>

@@ -3,10 +3,7 @@ var classGempyre_1_1CanvasElement =
     [ "Command", "classGempyre_1_1CanvasElement.html#a0cab1f0fda652ed3c4d0cfefe1f10edd", null ],
     [ "CommandList", "classGempyre_1_1CanvasElement.html#aee91c32d55b38b716ea13caf6cf4edd0", null ],
     [ "DrawCallback", "classGempyre_1_1CanvasElement.html#a768b4b8a96412e99db411b8fd110d37f", null ],
-    [ "DrawNotify", "classGempyre_1_1CanvasElement.html#a9552abd530a66e85c8a3f75c2b080996", [
-      [ "NoKick", "classGempyre_1_1CanvasElement.html#a9552abd530a66e85c8a3f75c2b080996af6d8e53101dc8d88b3b367dafc656e3a", null ],
-      [ "Kick", "classGempyre_1_1CanvasElement.html#a9552abd530a66e85c8a3f75c2b080996a3e07960fcc45408894cf1402257bd9fd", null ]
-    ] ],
+    [ "DrawNotify", "classGempyre_1_1CanvasElement.html#a9552abd530a66e85c8a3f75c2b080996", null ],
     [ "~CanvasElement", "classGempyre_1_1CanvasElement.html#ad191606372d71bacd5c5d38b2bba195d", null ],
     [ "CanvasElement", "classGempyre_1_1CanvasElement.html#a0819a54108885ff255f8a56ebf1e4da0", null ],
     [ "CanvasElement", "classGempyre_1_1CanvasElement.html#aed942e11096b2de9aadc506f188783cf", null ],
