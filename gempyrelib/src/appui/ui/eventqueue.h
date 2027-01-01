@@ -6,6 +6,7 @@
 #include <string>
 #include <mutex>
 #include <algorithm>
+#include <optional>
 
 
 
@@ -20,6 +21,15 @@ public:
         m_events.pop_back();
         return event;
        }
+
+    std::optional<Event> try_take() {
+        std::lock_guard<std::mutex> guard(m_mutex);
+        if(m_events.empty())
+            return std::nullopt;
+        auto event = m_events.back();
+        m_events.pop_back();
+        return event;
+    }
 
     bool empty() const {
         std::lock_guard<std::mutex> guard(m_mutex);
@@ -61,6 +71,16 @@ public:
         m_events.erase(it);
         return event;
        }
+
+    std::optional<Event> try_take(const Key& key) {
+        std::lock_guard<std::mutex> guard(m_mutex);
+        auto it = m_events.find(key);
+        if(it == m_events.end())
+            return std::nullopt;
+        auto event = std::move(it->second);
+        m_events.erase(it);
+        return event;
+    }
     bool empty() const {
         std::lock_guard<std::mutex> guard(m_mutex);
         return m_events.empty();

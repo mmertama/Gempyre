@@ -327,6 +327,7 @@ TEST(ExtendedBroadcaster, FlushSchedulesPendingBinaryData) {
 
 TEST(ExtendedEventQueue, PreservesInsertionOrder) {
     Gempyre::EventQueue<std::string> queue;
+    EXPECT_FALSE(queue.try_take().has_value());
     queue.push(std::string{"first"});
     queue.push(std::string{"second"});
     queue.push(std::string{"third"});
@@ -336,6 +337,16 @@ TEST(ExtendedEventQueue, PreservesInsertionOrder) {
     EXPECT_EQ(queue.take(), "second");
     EXPECT_EQ(queue.take(), "third");
     EXPECT_TRUE(queue.empty());
+}
+
+TEST(ExtendedEventQueue, TakesMappedEventsAtomically) {
+    Gempyre::EventMap<std::string, std::string> queue;
+
+    EXPECT_FALSE(queue.try_take("missing").has_value());
+    queue.push("key", "value");
+
+    ASSERT_TRUE(queue.try_take("key").has_value());
+    EXPECT_FALSE(queue.try_take("key").has_value());
 }
 
 TEST(ExtendedData, ClonePreservesPayloadAndMetadata) {

@@ -634,8 +634,11 @@ std::function<void(int)> GempyreInternal::makeCaller(const std::function<void (U
 }
 
 void GempyreInternal::consume_events() {
-        while(has_events() && *this == State::RUNNING) {
-            const auto it = m_eventqueue.take();
+        while(*this == State::RUNNING) {
+            const auto event = m_eventqueue.try_take();
+            if(!event)
+                break;
+            const auto& it = *event;
             if(it.element.empty()) {
                  GempyreUtils::log(GempyreUtils::LogLevel::Debug,
                   "Root got event:", it.handler,

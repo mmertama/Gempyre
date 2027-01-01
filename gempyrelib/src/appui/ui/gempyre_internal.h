@@ -259,11 +259,7 @@ public:
 
 
     std::optional<Server::Value> take_response(const std::string& queryId) {
-         if(m_responsemap.contains(queryId)) {
-            const auto item = m_responsemap.take(queryId);
-            return std::make_optional(item);
-        }
-        return std::nullopt;
+        return m_responsemap.try_take(queryId);
     }
 
     void push_response(std::string&& id, Server::Value&& response) {
