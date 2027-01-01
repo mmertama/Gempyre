@@ -1,6 +1,7 @@
 #ifndef EVENTQUEUE_H
 #define EVENTQUEUE_H
 
+#include <deque>
 #include <list>
 #include <unordered_map>
 #include <string>
@@ -53,7 +54,7 @@ public:
 
 
 private:
-    std::list<Event> m_events{};
+    std::deque<Event> m_events{};
     mutable std::mutex m_mutex{};
 };
 
