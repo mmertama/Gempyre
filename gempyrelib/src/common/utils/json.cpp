@@ -11,84 +11,89 @@ struct overloaded : Ts... { using Ts::operator()...; };
 template<class... Ts>
 overloaded(Ts...) -> overloaded<Ts...>;
 
+static GempyreUtils::Result<json> anyToJson(const std::any& value);
+
 template<class T>
-static GempyreUtils::Result<std::string> containertoString(const std::any& any, int indent) {
+static GempyreUtils::Result<json> containertoJson(const std::any& any) {
     if(const auto* v = std::any_cast<std::vector<T>>(&any)) {
         auto array = json::array();
         int p = 0;
         for(const auto& a : *v) {
-            const auto o = GempyreUtils::to_json_string(a);
+            const auto o = anyToJson(a);
             ++p;
-            if(!o.has_value()) {
-                return GempyreUtils::make_error<std::string>("Not Vec", p);
-            }
-            array.push_back(json::parse(o.value()));
+            if(!o.has_value())
+                return GempyreUtils::make_error<json>("Not Vec", p);
+            array.push_back(*o);
         }
-        return array.dump(indent);
+        return array;
     } else if(const auto* h = std::any_cast<std::unordered_map<std::string, T>>(&any)) {
         auto obj = json::object();
         for(const auto& [k, a] : *h) {
-            const auto o = GempyreUtils::to_json_string(a);
-            if(!o.has_value()) {
-                 return GempyreUtils::make_error<std::string>("Not Hash", k);
-            }
-            obj.emplace(k, json::parse(o.value()));
+            const auto o = anyToJson(a);
+            if(!o.has_value())
+                return GempyreUtils::make_error<json>("Not Hash", k);
+            obj.emplace(k, *o);
         }
-        return obj.dump(indent);
+        return obj;
     } else if(const auto* h0 = std::any_cast<std::map<std::string, T>>(&any)) {
         auto obj = json::object();
         for(const auto& [k, a] : *h0) {
-            const auto o = GempyreUtils::to_json_string(a);
-            if(!o.has_value()) {
-                return GempyreUtils::make_error<std::string>("Not Map", k);
-            }
-            obj.emplace(k, json::parse(o.value()));
+            const auto o = anyToJson(a);
+            if(!o.has_value())
+                return GempyreUtils::make_error<json>("Not Map", k);
+            obj.emplace(k, *o);
         }
-        return obj.dump(indent);
+        return obj;
     }
-    return GempyreUtils::make_error<std::string>("Invalid");
+    return GempyreUtils::make_error<json>("Invalid");
+}
+
+static GempyreUtils::Result<json> anyToJson(const std::any& any) {
+    if(const auto* i = std::any_cast<int>(&any))
+        return json(*i);
+    if(const auto* d = std::any_cast<double>(&any))
+        return json(*d);
+    if(const auto* b = std::any_cast<bool>(&any))
+        return json(*b);
+    if(const auto* s = std::any_cast<std::string>(&any))
+        return json(*s);
+    if(const auto* sv = std::any_cast<std::string_view>(&any))
+        return json(*sv);
+    if(const auto* n = std::any_cast<std::nullptr_t>(&any))
+        return json(*n);
+    if(const auto* c = std::any_cast<const char*>(&any))
+        return json(std::string(*c));
+
+    const auto v1 = containertoJson<std::any>(any);
+    if(v1.has_value())
+        return v1;
+    const auto v2 = containertoJson<int>(any);
+    if(v2.has_value())
+        return v2;
+    const auto v3 = containertoJson<double>(any);
+    if(v3.has_value())
+        return v3;
+    const auto v4 = containertoJson<bool>(any);
+    if(v4.has_value())
+        return v4;
+    const auto v5 = containertoJson<std::string>(any);
+    if(v5.has_value())
+        return v5;
+    const auto v6 = containertoJson<std::nullptr_t>(any);
+    if(v6.has_value())
+        return v6;
+    const auto v7 = containertoJson<const char*>(any);
+    if(v7.has_value())
+        return v7;
+    return GempyreUtils::make_error<json>("Invalid value:", any.type().name());
 }
 
 GempyreUtils::Result<std::string> GempyreUtils::to_json_string(const std::any& any, JsonMode mode) {
+    const auto value = anyToJson(any);
     const auto indent = mode == JsonMode::Compact ? -1 : 1;
-    if(const auto* i = std::any_cast<int>(&any)) {
-        return json(*i).dump(indent);
-    } else if(const auto* d = std::any_cast<double>(&any)) {
-        return json(*d).dump(indent);
-    } else if(const auto* b = std::any_cast<bool>(&any)) {
-        return json(*b).dump(indent);
-    } else if(const auto* s = std::any_cast<std::string>(&any)) {
-        return json(*s).dump(indent);
-    } else if(const auto* sv = std::any_cast<std::string_view>(&any)) {
-        return json(*sv).dump(indent);    
-    } else if(const auto* n = std::any_cast<std::nullptr_t>(&any)) {
-        return json(*n).dump(indent);
-    } else if(const auto* c = std::any_cast<const char*>(&any)) {
-        return json(std::string(*c)).dump(indent);
-    } else {
-        const auto v1 = containertoString<std::any>(any, indent);
-        if(v1.has_value())
-            return v1;
-        const auto v3 = containertoString<int>(any, indent);
-        if(v3.has_value())
-            return v3;
-        const auto v4 = containertoString<double>(any, indent);
-        if(v4.has_value())
-            return v4;
-        const auto v5 = containertoString<bool>(any, indent);
-        if(v5.has_value())
-            return v5;
-        const auto v2 = containertoString<std::string>(any, indent);
-        if(v2.has_value())
-            return v2;
-        const auto v6 = containertoString<std::nullptr_t>(any, indent);
-        if(v6.has_value())
-            return v6;
-        const auto v7 = containertoString<const char*>(any, indent);
-        if(v7.has_value())
-            return v7;
-        return GempyreUtils::make_error<std::string>("Invalid value:", any.type().name());
-    }
+    if(!value.has_value())
+        return GempyreUtils::make_error<std::string>(value.error());
+    return value->dump(indent);
 }
 
 template <typename T>

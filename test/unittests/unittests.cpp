@@ -489,6 +489,14 @@ TEST(Unittests, json_test_pretty) {
     EXPECT_EQ(json, *js);
 }
 
+TEST(Unittests, json_test_rejects_invalid_nested_value) {
+    const auto result = GempyreUtils::to_json_string(std::vector<std::any>{
+        std::make_any<std::string>("valid"),
+        std::make_any<int*>(nullptr)
+    });
+    EXPECT_FALSE(result);
+}
+
 TEST(Unittests, json_test_get) {
     const std::string_view json = R"({"name":1, "sub": {"a": "aaa", "f": [1, 2, 3, 4, 5]}})";
     const auto j = GempyreUtils::json_to_any(json);

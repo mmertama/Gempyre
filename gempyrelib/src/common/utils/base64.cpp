@@ -19,6 +19,7 @@ std::string Base64::encode(const Bytes& bytes) {
 
 std::string Base64::encode(const Byte* buf, size_t bufLen) {
   std::string ret;
+  ret.reserve(((bufLen + 2U) / 3U) * 4U);
   unsigned i = 0;
   Byte char_array_3[3];
   Byte char_array_4[4];
@@ -63,6 +64,7 @@ Bytes Base64::decode(std::string_view const& encoded_string) {
   if(in_len == 0) {
       return ret;
   }
+  ret.reserve((in_len / 4U) * 3U);
   auto i = 0U;
   auto in_ = 0U;
   Byte char_array_4[4], char_array_3[3];
